@@ -3,7 +3,7 @@
 	"private": true,
 	"type": "module",
 	"version": "0.0.1",
-	"description": "Forum software at the edge. Built on Astro + Cloudflare.",
+	"description": "MIT-licensed forum software for Astro. Cloudflare-first, edge-portable.",
 	"scripts": {
 		"typecheck": "pnpm run --filter {./packages/**} typecheck",
 		"test": "pnpm run --filter {./packages/*} test",
@@ -16,9 +16,11 @@
 	"keywords": [
 		"forum",
 		"edge",
+		"edge-runtime",
 		"cloudflare",
 		"astro",
 		"serverless",
+		"portable",
 		"discussion",
 		"community"
 	],
@@ -27,6 +29,7 @@
 	"devDependencies": {
 		"@playwright/test": "^1.58.0",
 		"@types/node": "^22.0.0",
+		"astro": "^6.1.3",
 		"oxlint": "^1.49.0",
 		"prettier": "^3.8.1",
 		"prettier-plugin-astro": "^0.14.1",

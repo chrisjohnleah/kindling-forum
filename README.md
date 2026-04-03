@@ -1,18 +1,102 @@
-# Kindling
+# Kindling Forum
 
-Forum software at the edge. Built on [Astro](https://astro.build/) and [Cloudflare](https://www.cloudflare.com/).
+MIT-licensed forum software for the edge.
 
-Kindling takes what made phpBB, NodeBB, and Flarum great — rich discussion threads, moderation, user reputation — and rebuilds it on serverless, type-safe foundations. No PHP, no Node.js server to manage. Just deploy your Astro site and you have a full forum running on Cloudflare's global edge network.
+Kindling Forum is aiming at the same problem space as phpBB, NodeBB, and Flarum, but with a modern deployment model: TypeScript, Astro integration, edge-friendly runtime boundaries, and Cloudflare as the first target instead of the only target.
 
-> **Status:** Early development. Not yet usable — watch/star for updates.
+> **Status:** early scaffold. The goal is to build the right architecture first, then the forum features on top of it.
 
-## Why Kindling?
+## Repository layout
 
-**Traditional forum software is stuck in the server era.** phpBB needs PHP hosting. NodeBB needs a Node.js server and Redis. Flarum needs PHP and MySQL. All of them require you to manage, scale, and pay for infrastructure as your community grows.
+- `kindling-forum` — the forum software itself
+- `kindling-site` — the separate marketing/docs site
 
-**Kindling runs on Cloudflare's free tier.** D1 for the database, R2 for file uploads, Workers for compute. Your forum runs in 300+ data centers worldwide with zero cold starts and zero server management. Scale from 10 users to 100,000 without changing a thing.
+## Product direction
 
-**Built as an Astro integration.** Add Kindling to your Astro config and you get a complete forum: discussion boards, user profiles, authentication, moderation tools, and an admin panel. Your forum is just another part of your Astro site — same codebase, same deploy.
+Kindling Forum should be:
+
+- **open source and MIT licensed**
+- **Cloudflare-first** for the earliest production path
+- **edge-portable** so it is not locked to one provider
+- **Astro-native** so forums can live inside content sites and product sites
+- **TypeScript-first** across the stack
+- **progressively enhanced** instead of SPA-required
+
+## Why this exists
+
+Traditional forum software assumes long-running servers, PHP apps, or Node processes. That makes hosting, scaling, and performance more complex than it needs to be for many communities.
+
+Kindling Forum is intended to feel more like:
+
+- installable forum software
+- embeddable into an Astro site
+- deployable on edge/serverless infrastructure
+- still portable enough to run outside Cloudflare over time
+
+## Cloudflare-first, not Cloudflare-locked
+
+The initial implementation is expected to map cleanly to Cloudflare services:
+
+- **D1** for SQL storage
+- **R2** for uploads and attachments
+- **KV** for cache/session-style data where appropriate
+- **Durable Objects** for real-time coordination and presence
+- **Workers** for runtime execution
+
+But the architecture should keep these concerns behind adapters so the project can later support alternatives:
+
+- SQLite, libSQL, PostgreSQL
+- local filesystem or S3-compatible storage
+- Redis-style cache/session backends
+- WebSocket or polling fallbacks for real-time features
+- Node, Bun, or other host runtimes where Astro can be deployed
+
+## Technical principles
+
+### 1. Web-standard runtime APIs first
+
+Core code should prefer `Request`, `Response`, `fetch`, `URL`, `crypto`, streams, and other portable web APIs wherever possible. That keeps the core edge-friendly and reduces Node-only assumptions.
+
+### 2. Adapter boundaries for infrastructure
+
+Provider-specific concerns should stay in dedicated packages and adapters. The forum engine should not care whether storage comes from D1, Postgres, or SQLite.
+
+### 3. Astro integration over app lock-in
+
+Kindling Forum should integrate into Astro instead of forcing users into a separate monolith. The forum can be one part of a broader site.
+
+### 4. Server rendering first
+
+Default UX should work with server rendering and progressive enhancement, with client JavaScript added where it clearly improves the experience.
+
+### 5. Local development should stay simple
+
+Even if production starts on Cloudflare, local development should be able to run with plain TypeScript plus simple adapters such as SQLite and local files.
+
+## Near-term build plan
+
+1. **Core forum primitives**
+   - boards, threads, posts, users, roles, moderation actions
+2. **Astro integration**
+   - routes, rendering hooks, theming surface, admin mounting points
+3. **Cloudflare adapter**
+   - D1, R2, KV, Durable Objects, Worker runtime integration
+4. **Portable adapters**
+   - SQLite/libSQL/Postgres and S3-compatible storage paths
+5. **Plugin and theme surface**
+   - extension points without hard-coding the whole product
+
+## Current scaffold
+
+```text
+packages/
+  core/         Astro integration, APIs, forum engine
+  auth/         Authentication package
+  admin/        Admin panel package
+  cloudflare/   Cloudflare-specific adapter package
+```
+
+## Example shape
 
 ```typescript
 // astro.config.mjs
@@ -20,63 +104,15 @@ import kindling from "kindling/astro";
 import { d1 } from "kindling/db";
 
 export default defineConfig({
-  integrations: [kindling({ database: d1() })],
+	integrations: [kindling({ database: d1() })],
 });
 ```
-
-## Planned Features
-
-**Discussions** — Categories, threads, posts. Rich text editing via TipTap with Portable Text storage. Pinned topics, locked threads, polls.
-
-**Users** — Profiles, avatars, reputation/karma, activity feeds. Passkey-first auth (WebAuthn) with OAuth and magic link fallbacks.
-
-**Moderation** — Role-based permissions (Admin, Moderator, Member). Report queue, user warnings, IP bans, content filters.
-
-**Real-time** — Live thread updates, typing indicators, online presence. Powered by Durable Objects and WebSockets.
-
-**Search** — Full-text search (FTS5) across threads, posts, and users.
-
-**Notifications** — In-app and email notifications for replies, mentions, and moderation actions.
-
-**Plugins** — Extensible via a `definePlugin()` API with lifecycle hooks, sandboxed execution on Cloudflare.
-
-**Themes** — Customizable via Astro components and CSS. Ship with a clean default theme.
-
-## Architecture
-
-Kindling follows the same architectural approach as [EmDash](https://github.com/emdash-cms/emdash):
-
-- **Astro integration** — not a standalone app, but a plugin for your Astro site
-- **Cloudflare-first** — D1 (database), R2 (storage), Workers (compute), Durable Objects (real-time)
-- **Portable abstractions** — Kysely for SQL, S3 API for storage — works with SQLite, PostgreSQL, or local files too
-- **TypeScript monorepo** — pnpm workspaces, shared tooling
-
-```
-packages/
-  core/           Astro integration, APIs, forum engine
-  auth/           Authentication (passkeys, OAuth, magic links)
-  admin/          Admin panel UI
-  cloudflare/     Cloudflare adapter (D1, R2, Durable Objects)
-  plugins/        First-party plugins (polls, reactions, badges, etc.)
-  create-kindling/  npm create kindling scaffolding
-
-templates/        Starter templates
-docs/             Documentation
-```
-
-## Portable Platforms
-
-| Layer    | Cloudflare         | Also works with                        |
-| -------- | ------------------ | -------------------------------------- |
-| Database | D1                 | SQLite, Turso/libSQL, PostgreSQL       |
-| Storage  | R2                 | AWS S3, any S3-compatible, local files |
-| Sessions | KV                 | Redis, file-based                      |
-| Realtime | Durable Objects    | WebSocket server, polling fallback     |
 
 ## Development
 
 ```bash
-git clone https://github.com/chrisjohnleah/kindling-forum.git && cd kindling-forum
+git clone https://github.com/chrisjohnleah/kindling-forum.git
+cd kindling-forum
 pnpm install
 pnpm build
 ```

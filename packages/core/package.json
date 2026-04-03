@@ -2,7 +2,7 @@
 	"name": "kindling",
 	"version": "0.0.1",
 	"type": "module",
-	"description": "Forum software at the edge — Astro integration, APIs, forum engine",
+	"description": "Astro integration, APIs, and forum engine for Kindling Forum",
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
 	"exports": {
@@ -20,6 +20,6 @@
 		"kysely": "^0.27.0"
 	},
 	"peerDependencies": {
-		"astro": "^5.0.0"
+		"astro": "^6.0.0"
 	}
 }
