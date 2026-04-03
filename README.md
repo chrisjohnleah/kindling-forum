@@ -76,7 +76,7 @@ docs/             Documentation
 ## Development
 
 ```bash
-git clone https://github.com/chrisjohnleah/kindling.git && cd kindling
+git clone https://github.com/chrisjohnleah/kindling-forum.git && cd kindling-forum
 pnpm install
 pnpm build
 ```
