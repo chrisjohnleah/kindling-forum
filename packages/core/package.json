@@ -1,0 +1,25 @@
+{
+	"name": "kindling",
+	"version": "0.0.1",
+	"type": "module",
+	"description": "Forum software at the edge — Astro integration, APIs, forum engine",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": "./dist/index.js",
+		"./astro": "./dist/astro.js",
+		"./db": "./dist/db.js"
+	},
+	"scripts": {
+		"build": "tsc",
+		"typecheck": "tsc --noEmit",
+		"test": "echo 'no tests yet'"
+	},
+	"license": "MIT",
+	"dependencies": {
+		"kysely": "^0.27.0"
+	},
+	"peerDependencies": {
+		"astro": "^5.0.0"
+	}
+}

@@ -1,0 +1,19 @@
+{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"baseUrl": ".",
+		"paths": {
+			"kindling": ["./packages/core/src"],
+			"kindling/*": ["./packages/core/src/*"],
+			"@kindling/auth": ["./packages/auth/src"],
+			"@kindling/admin": ["./packages/admin/src"],
+			"@kindling/cloudflare": ["./packages/cloudflare/src"]
+		}
+	},
+	"references": [
+		{ "path": "./packages/core" },
+		{ "path": "./packages/auth" },
+		{ "path": "./packages/admin" },
+		{ "path": "./packages/cloudflare" }
+	]
+}

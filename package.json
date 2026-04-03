@@ -1,0 +1,36 @@
+{
+	"name": "kindling-workspace",
+	"private": true,
+	"type": "module",
+	"version": "0.0.1",
+	"description": "Forum software at the edge. Built on Astro + Cloudflare.",
+	"scripts": {
+		"typecheck": "pnpm run --filter {./packages/**} typecheck",
+		"test": "pnpm run --filter {./packages/*} test",
+		"build": "pnpm run --filter {./packages/**} build",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"lint": "oxlint",
+		"lint:fix": "oxlint --fix"
+	},
+	"keywords": [
+		"forum",
+		"edge",
+		"cloudflare",
+		"astro",
+		"serverless",
+		"discussion",
+		"community"
+	],
+	"author": "Chris Leah",
+	"license": "MIT",
+	"devDependencies": {
+		"@playwright/test": "^1.58.0",
+		"@types/node": "^22.0.0",
+		"oxlint": "^1.49.0",
+		"prettier": "^3.8.1",
+		"prettier-plugin-astro": "^0.14.1",
+		"typescript": "^5.8.0"
+	},
+	"packageManager": "pnpm@10.28.0"
+}
